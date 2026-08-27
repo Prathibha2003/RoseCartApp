@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>RoseCart — My Orders</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<nav>
+  <a class="nav-brand" href="shop.html">🌹 RoseCart</a>
+  <ul class="nav-links">
+    <li><a href="shop.html">Shop</a></li>
+    <li><a href="my-orders.html" class="active">My Orders</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span id="navUser" style="font-size:13px;color:#7a6870;"></span>
+    <button class="btn btn-outline"
+      style="padding:5px 14px;font-size:12px;"
+      onclick="logout()">Logout</button>
+  </div>
+</nav>
+<div class="page">
+  <div class="page-header fade-up">
+    <h1>My Orders</h1>
+    <p>All your rose orders from RoseCart</p>
+  </div>
+  <div class="card fade-up">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Rose</th>
+            <th>Qty</th>
+            <th>Total</th>
+            <th>Occasion</th>
+            <th>Delivery</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="ordersBody">
+          <tr><td colspan="8"
+            style="text-align:center;color:#7a6870;padding:2rem;">
+            Loading orders...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+  const userId   = localStorage.getItem("userId");
+  const userName = localStorage.getItem("userName");
+  if (userName)
+    document.getElementById("navUser").textContent = "Hi, " + userName;
+  if (!userId) window.location.href = "login.html";
+
+  const statusColor = {
+    PENDING:   "#e67e22",
+    CONFIRMED: "#2d6a4f",
+    DELIVERED: "#2980b9",
+    CANCELLED: "#c0392b"
+  };
+
+  async function loadMyOrders() {
+    try {
+      const res  = await fetch(`/orders/my/${userId}`);
+      const data = await res.json();
+      const orders = data.data || [];
+      const tbody  = document.getElementById("ordersBody");
+
+      if (orders.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8"
+          style="text-align:center;color:#7a6870;padding:2rem;">
+          No orders yet.
+          <a href="shop.html" style="color:#c0384f;">
+            Shop now!</a></td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = orders.map(o => `
+        <tr>
+          <td style="color:#7a6870;font-size:12px;">#${o.orderId}</td>
+          <td><strong>${o.roseName}</strong></td>
+          <td>${o.quantity} stems</td>
+          <td><strong style="color:#c0384f;">
+            ₹${o.totalPrice.toLocaleString("en-IN")}
+          </strong></td>
+          <td>${o.occasion || "-"}</td>
+          <td>${o.deliveryDate || "-"}</td>
+          <td><span style="color:${statusColor[o.status] || '#333'};
+                            font-weight:500;font-size:13px;">
+            ${o.status}
+          </span></td>
+          <td>
+            ${o.status === "PENDING" ? `
+              <button class="btn btn-danger btn-sm"
+                onclick="cancelOrder(${o.orderId})">
+                Cancel
+              </button>` : "-"}
+          </td>
+        </tr>
+      `).join("");
+    } catch(e) {
+      document.getElementById("ordersBody").innerHTML =
+        `<tr><td colspan="8"
+          style="text-align:center;color:#c0392b;padding:2rem;">
+          Cannot load orders.</td></tr>`;
+    }
+  }
+
+  async function cancelOrder(orderId) {
+    if (!confirm("Cancel this order?")) return;
+    try {
+      await fetch(`/orders/cancel/${orderId}`, { method: "DELETE" });
+      loadMyOrders();
+    } catch(e) { alert("Error cancelling order."); }
+  }
+
+  function logout() {
+    localStorage.clear();
+    window.location.href = "login.html";
+  }
+
+  loadMyOrders();
+</script>
+</body>
+</html>

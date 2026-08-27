@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>RoseCart — Customers</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<nav>
+  <a class="nav-brand" href="admin-home.html">🌹 RoseCart</a>
+  <ul class="nav-links">
+    <li><a href="admin-home.html">Dashboard</a></li>
+    <li><a href="rose-manage.html">Roses</a></li>
+    <li><a href="admin-orders.html">Orders</a></li>
+    <li><a href="admin-users.html" class="active">Customers</a></li>
+  </ul>
+  <span class="nav-badge">Admin</span>
+</nav>
+<div class="page">
+  <div class="page-header fade-up">
+    <h1>All Customers</h1>
+    <p>Registered users on RoseCart</p>
+  </div>
+  <div class="card fade-up">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Role</th>
+          </tr>
+        </thead>
+        <tbody id="usersBody">
+          <tr><td colspan="5"
+            style="text-align:center;color:#7a6870;padding:2rem;">
+            Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+  async function loadUsers() {
+    try {
+      const res   = await fetch("/users/all");
+      const data  = await res.json();
+      const users = data.data || [];
+      const tbody = document.getElementById("usersBody");
+
+      if (users.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5"
+          style="text-align:center;color:#7a6870;padding:2rem;">
+          No customers yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = users.map(u => `
+        <tr>
+          <td style="color:#7a6870;font-size:12px;">#${u.id}</td>
+          <td><strong>${u.name}</strong></td>
+          <td>${u.email}</td>
+          <td>${u.phone || "-"}</td>
+          <td><span style="
+            background:${u.role === 'ROLE_ADMIN' ?
+              '#fdeef1' : '#e8f5ee'};
+            color:${u.role === 'ROLE_ADMIN' ?
+              '#c0384f' : '#2d6a4f'};
+            padding:3px 10px; border-radius:10px;
+            font-size:11px; font-weight:500;">
+            ${u.role === 'ROLE_ADMIN' ? 'Admin' : 'Customer'}
+          </span></td>
+        </tr>
+      `).join("");
+    } catch(e) {
+      document.getElementById("usersBody").innerHTML =
+        `<tr><td colspan="5"
+          style="text-align:center;color:#c0392b;">
+          Cannot load users.</td></tr>`;
+    }
+  }
+
+  loadUsers();
+</script>
+</body>
+</html>

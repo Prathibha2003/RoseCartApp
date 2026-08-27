@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>RoseCart — Add Rose</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<nav>
+  <a class="nav-brand" href="admin-home.html">🌹 RoseCart</a>
+  <ul class="nav-links">
+    <li><a href="admin-home.html">Dashboard</a></li>
+    <li><a href="rose-manage.html" class="active">Roses</a></li>
+  </ul>
+  <span class="nav-badge">Admin</span>
+</nav>
+
+<div class="page">
+  <div class="page-header fade-up">
+    <h1>Add New Rose Variety</h1>
+    <p>List a new rose from your farm</p>
+  </div>
+
+  <div style="max-width:680px;">
+    <div class="card fade-up">
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Rose name</label>
+          <input type="text" id="name"
+                 placeholder="e.g. Red Rose"/>
+        </div>
+
+        <div class="form-group">
+          <label>Price per stem (₹)</label>
+          <input type="number" id="price"
+                 placeholder="e.g. 18"/>
+        </div>
+
+        <!-- variety dropdown -->
+        <div class="form-group">
+          <label>Variety</label>
+          <select id="variety">
+            <option value="Red">Red Rose</option>
+            <option value="Pink">Pink Rose</option>
+            <option value="Dutch">Dutch Rose</option>
+            <option value="Baby">Baby Rose</option>
+            <option value="Yellow">Yellow Rose</option>
+            <option value="White">White Rose</option>
+          </select>
+        </div>
+
+        <!-- stock field -->
+        <div class="form-group">
+          <label>Stock (stems available)</label>
+          <input type="number" id="stock"
+                 placeholder="e.g. 500"/>
+        </div>
+
+        <div class="form-group full">
+          <label>Description</label>
+          <input type="text" id="description"
+                 placeholder="e.g. Fresh cut, lasts 5-7 days"/>
+        </div>
+
+        <div class="form-group full">
+          <label>Photo URL</label>
+          <input type="text" id="photoUrl"
+                 placeholder="e.g. /images/red-rose.jpg"/>
+        </div>
+
+      </div>
+
+      <button class="btn btn-primary"
+              style="margin-top:1.25rem;"
+              onclick="addRose()">
+        Save Rose
+      </button>
+
+      <div id="messageArea" style="margin-top:1rem;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  async function addRose() {
+    const name        = document.getElementById("name").value.trim();
+    const price       = document.getElementById("price").value.trim();
+    const description = document.getElementById("description").value.trim();
+    const photoUrl    = document.getElementById("photoUrl").value.trim();
+    const variety     = document.getElementById("variety").value;
+    const stock       = document.getElementById("stock").value.trim();
+
+    if (!name || !price || !stock) {
+      document.getElementById("messageArea").innerHTML =
+        `<div class="alert alert-error">
+           Please fill name, price and stock!
+         </div>`;
+      return;
+    }
+
+    const rose = {
+      name:        name,
+      price:       parseInt(price),
+      description: description,
+      photoUrl:    photoUrl,
+      variety:     variety,
+      stock:       parseInt(stock)
+    };
+
+    console.log("Sending rose:", rose);
+
+    try {
+      const response = await fetch("/roses/add", {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify(rose)
+      });
+
+      const result = await response.json();
+      console.log("Response:", result);
+
+      if (result.success) {
+        document.getElementById("messageArea").innerHTML =
+          `<div class="alert alert-success">
+             Rose "${result.data.name}" added successfully! 🌹
+           </div>`;
+        // clear form
+        document.getElementById("name").value        = "";
+        document.getElementById("price").value       = "";
+        document.getElementById("description").value = "";
+        document.getElementById("photoUrl").value    = "";
+        document.getElementById("stock").value       = "";
+      } else {
+        document.getElementById("messageArea").innerHTML =
+          `<div class="alert alert-error">
+             ${result.message}
+           </div>`;
+      }
+    } catch(e) {
+      console.error("Error:", e);
+      document.getElementById("messageArea").innerHTML =
+        `<div class="alert alert-error">
+           Cannot connect to server. Is Spring Boot running?
+         </div>`;
+    }
+  }
+</script>
+</body>
+</html>

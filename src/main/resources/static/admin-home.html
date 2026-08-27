@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>RoseCart — Admin Home</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="admin-home.html">🌹 RoseCart</a>
+  <ul class="nav-links">
+    <li><a href="admin-home.html" class="active">Dashboard</a></li>
+    <li><a href="rose-manage.html">Roses</a></li>
+    <li><a href="admin-orders.html">Orders</a></li>
+    <li><a href="admin-users.html">Customers</a></li>
+  </ul>
+  <span class="nav-badge">Admin</span>
+</nav>
+
+<div class="page">
+
+  <div class="page-header fade-up">
+    <h1>Good morning, Admin 🌹</h1>
+    <p>Welcome to your RoseCart farm dashboard</p>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat fade-up">
+      <div class="stat-num" id="totalRoses">0</div>
+      <div class="stat-label">Rose varieties</div>
+    </div>
+    <div class="stat fade-up">
+      <div class="stat-num">₹10</div>
+      <div class="stat-label">Avg price / stem</div>
+    </div>
+    <div class="stat fade-up">
+      <div class="stat-num">₹1</div>
+      <div class="stat-label">Middleman paid</div>
+    </div>
+    <div class="stat fade-up">
+      <div class="stat-num">9x</div>
+      <div class="stat-label">More earnings direct</div>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <a class="menu-card fade-up" href="rose-manage.html">
+      <span class="icon">🌹</span>
+      <h3>Rose Management</h3>
+      <p>Add varieties, update price, manage stock</p>
+    </a>
+    <a class="menu-card fade-up" href="rose-table.html">
+      <span class="icon">📋</span>
+      <h3>View All Roses</h3>
+      <p>See all varieties live from database</p>
+    </a>
+    <a class="menu-card fade-up" href="add-rose.html">
+      <span class="icon">➕</span>
+      <h3>Add New Rose</h3>
+      <p>List a new variety from your farm</p>
+    </a>
+    <a class="menu-card fade-up" href="admin-orders.html">
+      <span class="icon">📦</span>
+      <h3>Orders</h3>
+      <p>View and confirm customer orders</p>
+    </a>
+    <a class="menu-card fade-up" href="admin-users.html">
+      <span class="icon">👤</span>
+      <h3>Customers</h3>
+      <p>View all registered customers</p>
+    </a>
+    <a class="menu-card fade-up" href="rose-table.html">
+      <span class="icon">📊</span>
+      <h3>Reports</h3>
+      <p>Daily sales and revenue summary</p>
+    </a>
+  </div>
+
+</div>
+
+<script>
+  async function loadStats() {
+    try {
+      const res   = await fetch("/roses/all");
+      const data  = await res.json();
+      const roses = data.data || [];
+      document.getElementById("totalRoses").textContent = roses.length;
+    } catch(e) {
+      document.getElementById("totalRoses").textContent = "0";
+    }
+  }
+  loadStats();
+</script>
+
+</body>
+</html>

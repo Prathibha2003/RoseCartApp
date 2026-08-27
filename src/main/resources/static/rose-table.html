@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>RoseCart — All Roses</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<nav>
+  <a class="nav-brand" href="admin-home.html">🌹 RoseCart</a>
+  <ul class="nav-links">
+    <li><a href="admin-home.html">Dashboard</a></li>
+    <li><a href="rose-manage.html" class="active">Roses</a></li>
+  </ul>
+  <span class="nav-badge">Admin</span>
+</nav>
+<div class="page">
+  <div class="page-header fade-up">
+    <h1>All Rose Varieties</h1>
+    <p>Live data from your farm database</p>
+  </div>
+  <div style="display:flex;justify-content:flex-end;margin-bottom:1rem;">
+    <a href="add-rose.html" class="btn btn-primary">+ Add New Rose</a>
+  </div>
+  <div class="card fade-up">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Price / stem</th>
+            <th>Description</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="roseTableBody">
+          <tr>
+            <td colspan="5"
+                style="text-align:center;color:var(--muted);padding:2rem;">
+              Loading...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+	async function loadAllRoses() {
+	    try {
+	      const response = await fetch("/roses/all");
+	      const result   = await response.json();
+	      const roses    = result.data || [];  // ← fix here
+
+	      console.log("Roses:", roses);
+	      const tbody = document.getElementById("roseTableBody");
+
+	      if (roses.length === 0) {
+	        tbody.innerHTML = `
+	          <tr>
+	            <td colspan="5"
+	                style="text-align:center;color:var(--muted);padding:2rem;">
+	              No roses yet.
+	              <a href="add-rose.html" style="color:var(--rose);">
+	                Add your first rose!
+	              </a>
+	            </td>
+	          </tr>`;
+	        return;
+	      }
+
+		  tbody.innerHTML = roses.map(rose => `
+		    <tr>
+		      <td style="color:var(--muted);font-size:12px;">#${rose.id}</td>
+		      <td><strong>${rose.name ?? '-'}</strong></td>
+		      <td>
+		        <strong style="color:var(--rose);">₹${rose.price ?? '-'}</strong>
+		      </td>
+		      <td style="color:var(--muted);font-size:13px;">
+		        ${rose.description ?? '-'}
+		      </td>
+		      <td>
+		        <div style="display:flex;gap:6px;">
+		          <button class="btn btn-outline btn-sm"
+		            onclick="window.location.href='rose-detail.html?id=${rose.id}'">
+		            View
+		          </button>
+		          <button class="btn btn-danger btn-sm"
+		            onclick="deleteRose(${rose.id})">
+		            Delete
+		          </button>
+		        </div>
+		      </td>
+		    </tr>
+		  `).join("");
+	    } catch(e) {
+	      document.getElementById("roseTableBody").innerHTML = `
+	        <tr>
+	          <td colspan="5"
+	              style="text-align:center;color:#c0392b;padding:2rem;">
+	            Cannot load roses. Is Spring Boot running?
+	          </td>
+	        </tr>`;
+	    }
+	  }
+
+	  async function deleteRose(id) {
+	    if (!confirm("Delete this rose?")) return;
+	    const res = await fetch(`/roses/delete/${id}`,
+	      { method: "DELETE" });
+	    const data = await res.json();
+	    if(data.success) {
+	      loadAllRoses();
+	    }
+	  }
+
+	  loadAllRoses();
+</script>
+</body>
+</html>

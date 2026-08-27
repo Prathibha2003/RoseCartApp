@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>RoseCart — Login</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .auth-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fdf6f7;
+    }
+    .auth-card {
+      background: white;
+      border: 1px solid #f0d4d9;
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 4px 24px rgba(192,56,79,0.10);
+    }
+    .auth-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      color: #c0384f;
+      text-align: center;
+      margin-bottom: 0.25rem;
+    }
+    .auth-sub {
+      text-align: center;
+      font-size: 13px;
+      color: #7a6870;
+      margin-bottom: 1.75rem;
+    }
+    .tab-row {
+      display: flex;
+      margin-bottom: 1.5rem;
+      border: 1px solid #f0d4d9;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      color: #7a6870;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: #c0384f;
+      color: white;
+    }
+    .forgot-link {
+      text-align: right;
+      margin-bottom: 1rem;
+    }
+    .forgot-link a {
+      font-size: 12px;
+      color: #c0384f;
+      text-decoration: none;
+    }
+    .forgot-link a:hover {
+      text-decoration: underline;
+    }
+    .step-indicator {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 1.5rem;
+    }
+    .step-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #f0d4d9;
+    }
+    .step-dot.active { background: #c0384f; }
+  </style>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-card">
+
+    <div class="auth-title">🌹 RoseCart</div>
+    <div class="auth-sub">Fresh roses direct from our farm</div>
+
+    <!-- ── LOGIN / REGISTER TABS ── -->
+    <div id="mainSection">
+      <div class="tab-row">
+        <button class="tab-btn active"
+          onclick="showTab('login')">Login</button>
+        <button class="tab-btn"
+          onclick="showTab('register')">Register</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="loginForm">
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label>Email</label>
+          <input type="email" id="loginEmail"
+                 placeholder="your@email.com"/>
+        </div>
+        <div class="form-group" style="margin-bottom:0.5rem;">
+          <label>Password</label>
+          <input type="password" id="loginPassword"
+                 placeholder="your password"/>
+        </div>
+        <div class="forgot-link">
+          <a href="#" onclick="showForgot()">
+            Forgot password?
+          </a>
+        </div>
+        <button class="btn btn-primary"
+                style="width:100%;"
+                onclick="login()">
+          Login
+        </button>
+        <div id="loginMsg" style="margin-top:0.75rem;"></div>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="registerForm" style="display:none;">
+        <div style="background:#fff8e1;
+                    border:1px solid #ffe082;
+                    border-radius:8px;
+                    padding:10px 14px;
+                    margin-bottom:1rem;
+                    font-size:12px;color:#856404;">
+          👤 Registering as <strong>Customer</strong>.
+          Admin access is managed separately.
+        </div>
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label>Full name</label>
+          <input type="text" id="regName"
+                 placeholder="Your full name"/>
+        </div>
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label>Email</label>
+          <input type="email" id="regEmail"
+                 placeholder="your@email.com"/>
+        </div>
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label>Phone</label>
+          <input type="text" id="regPhone"
+                 placeholder="9876543210"/>
+        </div>
+        <div class="form-group" style="margin-bottom:1.25rem;">
+          <label>Password</label>
+          <input type="password" id="regPassword"
+                 placeholder="choose a password"/>
+        </div>
+        <button class="btn btn-primary"
+                style="width:100%;"
+                onclick="register()">
+          Create Account
+        </button>
+        <div id="registerMsg" style="margin-top:0.75rem;"></div>
+      </div>
+    </div>
+
+    <!-- ── FORGOT PASSWORD SECTION ── -->
+    <div id="forgotSection" style="display:none;">
+
+      <!-- Step indicators -->
+      <div class="step-indicator">
+        <div class="step-dot active" id="dot1"></div>
+        <div class="step-dot" id="dot2"></div>
+        <div class="step-dot" id="dot3"></div>
+      </div>
+
+      <!-- Step 1 — Enter Email -->
+      <div id="step1">
+        <h3 style="font-family:'Playfair Display',serif;
+                   font-size:1.1rem;margin-bottom:0.5rem;">
+          Forgot Password
+        </h3>
+        <p style="font-size:12px;color:#7a6870;
+                  margin-bottom:1rem;">
+          Enter your registered email to get OTP
+        </p>
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label>Email</label>
+          <input type="email" id="fpEmail"
+                 placeholder="your@email.com"/>
+        </div>
+        <button class="btn btn-primary"
+                style="width:100%;"
+                onclick="sendOtp()">
+          Send OTP
+        </button>
+        <div id="step1Msg" style="margin-top:0.75rem;"></div>
+        <div style="text-align:center;margin-top:1rem;">
+          <a href="#" onclick="showMain()"
+             style="font-size:12px;color:#c0384f;">
+            ← Back to login
+          </a>
+        </div>
+      </div>
+
+      <!-- Step 2 — Enter OTP -->
+      <div id="step2" style="display:none;">
+        <h3 style="font-family:'Playfair Display',serif;
+                   font-size:1.1rem;margin-bottom:0.5rem;">
+          Enter OTP
+        </h3>
+        <p style="font-size:12px;color:#7a6870;
+                  margin-bottom:1rem;">
+          Check Eclipse console for your OTP
+        </p>
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label>OTP (6 digits)</label>
+          <input type="text" id="fpOtp"
+                 placeholder="Enter 6 digit OTP"
+                 maxlength="6"/>
+        </div>
+        <button class="btn btn-primary"
+                style="width:100%;"
+                onclick="verifyOtp()">
+          Verify OTP
+        </button>
+        <div id="step2Msg" style="margin-top:0.75rem;"></div>
+        <div style="text-align:center;margin-top:1rem;">
+          <a href="#" onclick="showStep(1)"
+             style="font-size:12px;color:#c0384f;">
+            ← Resend OTP
+          </a>
+        </div>
+      </div>
+
+      <!-- Step 3 — New Password -->
+      <div id="step3" style="display:none;">
+        <h3 style="font-family:'Playfair Display',serif;
+                   font-size:1.1rem;margin-bottom:0.5rem;">
+          Set New Password
+        </h3>
+        <p style="font-size:12px;color:#7a6870;
+                  margin-bottom:1rem;">
+          Choose a strong new password
+        </p>
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label>New Password</label>
+          <input type="password" id="newPassword"
+                 placeholder="Enter new password"/>
+        </div>
+        <div class="form-group" style="margin-bottom:1.25rem;">
+          <label>Confirm Password</label>
+          <input type="password" id="confirmPassword"
+                 placeholder="Confirm new password"/>
+        </div>
+        <button class="btn btn-primary"
+                style="width:100%;"
+                onclick="resetPassword()">
+          Reset Password
+        </button>
+        <div id="step3Msg" style="margin-top:0.75rem;"></div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let forgotEmail = "";
+  let verifiedOtp = "";
+
+  // ── TAB SWITCHING ──
+  function showTab(tab) {
+    document.getElementById("loginForm").style.display =
+      tab === "login" ? "block" : "none";
+    document.getElementById("registerForm").style.display =
+      tab === "register" ? "block" : "none";
+    document.querySelectorAll(".tab-btn").forEach((b, i) => {
+      b.classList.toggle("active",
+        (i === 0 && tab === "login") ||
+        (i === 1 && tab === "register"));
+    });
+  }
+
+  // ── FORGOT PASSWORD FLOW ──
+  function showForgot() {
+    document.getElementById("mainSection").style.display = "none";
+    document.getElementById("forgotSection").style.display = "block";
+    showStep(1);
+  }
+
+  function showMain() {
+    document.getElementById("forgotSection").style.display = "none";
+    document.getElementById("mainSection").style.display = "block";
+  }
+
+  function showStep(step) {
+    document.getElementById("step1").style.display =
+      step === 1 ? "block" : "none";
+    document.getElementById("step2").style.display =
+      step === 2 ? "block" : "none";
+    document.getElementById("step3").style.display =
+      step === 3 ? "block" : "none";
+
+    // update step dots
+    for (let i = 1; i <= 3; i++) {
+      document.getElementById("dot" + i)
+        .classList.toggle("active", i <= step);
+    }
+  }
+
+  // Step 1 — Send OTP
+  async function sendOtp() {
+    const email = document.getElementById("fpEmail")
+                    .value.trim();
+    if (!email) {
+      showMsg("step1Msg", "Please enter your email!", false);
+      return;
+    }
+
+    try {
+      const res = await fetch(
+        `/users/forgot-password?email=${encodeURIComponent(email)}`,
+        { method: "POST" });
+      const data = await res.json();
+
+      if (data.success) {
+        forgotEmail = email;
+        showMsg("step1Msg",
+          "OTP sent! Check Eclipse console.", true);
+        setTimeout(() => showStep(2), 1000);
+      } else {
+        showMsg("step1Msg", data.message, false);
+      }
+    } catch(e) {
+      showMsg("step1Msg", "Cannot connect to server.", false);
+    }
+  }
+
+  // Step 2 — Verify OTP
+  async function verifyOtp() {
+    const otp = document.getElementById("fpOtp").value.trim();
+    if (!otp) {
+      showMsg("step2Msg", "Please enter OTP!", false);
+      return;
+    }
+
+    try {
+      const res = await fetch(
+        `/users/verify-otp?email=${encodeURIComponent(forgotEmail)}&otp=${otp}`,
+        { method: "POST" });
+      const data = await res.json();
+
+      if (data.success) {
+        verifiedOtp = otp;
+        showMsg("step2Msg", "OTP verified! ✅", true);
+        setTimeout(() => showStep(3), 1000);
+      } else {
+        showMsg("step2Msg", data.message, false);
+      }
+    } catch(e) {
+      showMsg("step2Msg", "Cannot connect to server.", false);
+    }
+  }
+
+  // Step 3 — Reset Password
+  async function resetPassword() {
+    const newPass     = document.getElementById("newPassword")
+                          .value.trim();
+    const confirmPass = document.getElementById("confirmPassword")
+                          .value.trim();
+
+    if (!newPass || !confirmPass) {
+      showMsg("step3Msg", "Please fill both fields!", false);
+      return;
+    }
+    if (newPass !== confirmPass) {
+      showMsg("step3Msg",
+        "Passwords do not match!", false);
+      return;
+    }
+    if (newPass.length < 6) {
+      showMsg("step3Msg",
+        "Password must be at least 6 characters!", false);
+      return;
+    }
+
+    try {
+      const res = await fetch(
+        `/users/reset-password?email=${encodeURIComponent(forgotEmail)}&otp=${verifiedOtp}&newPassword=${encodeURIComponent(newPass)}`,
+        { method: "POST" });
+      const data = await res.json();
+
+      if (data.success) {
+        showMsg("step3Msg",
+          "Password reset successful! Redirecting to login...",
+          true);
+        setTimeout(() => {
+          showMain();
+          showTab("login");
+        }, 1500);
+      } else {
+        showMsg("step3Msg", data.message, false);
+      }
+    } catch(e) {
+      showMsg("step3Msg", "Cannot connect to server.", false);
+    }
+  }
+
+  // ── LOGIN ──
+  async function login() {
+    const email    = document.getElementById("loginEmail")
+                       .value.trim();
+    const password = document.getElementById("loginPassword")
+                       .value.trim();
+
+    if (!email || !password) {
+      showMsg("loginMsg", "Please fill all fields.", false);
+      return;
+    }
+
+    try {
+      const res = await fetch("/users/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        localStorage.setItem("userId",   data.userId);
+        localStorage.setItem("userName", data.name);
+        localStorage.setItem("userRole", data.role);
+
+        showMsg("loginMsg",
+          "Login successful! Redirecting...", true);
+
+        setTimeout(() => {
+          if (data.role === "ROLE_ADMIN") {
+            window.location.href = "admin-home.html";
+          } else {
+            window.location.href = "shop.html";
+          }
+        }, 800);
+      } else {
+        showMsg("loginMsg",
+          data.message || "Login failed.", false);
+      }
+    } catch(e) {
+      showMsg("loginMsg",
+        "Cannot connect to server.", false);
+    }
+  }
+
+  // ── REGISTER ──
+  async function register() {
+    const name     = document.getElementById("regName")
+                       .value.trim();
+    const email    = document.getElementById("regEmail")
+                       .value.trim();
+    const phone    = document.getElementById("regPhone")
+                       .value.trim();
+    const password = document.getElementById("regPassword")
+                       .value.trim();
+
+    if (!name || !email || !password) {
+      showMsg("registerMsg",
+        "Please fill name, email and password!", false);
+      return;
+    }
+
+    try {
+      const res = await fetch("/users/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, phone, password })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        showMsg("registerMsg",
+          "Registered successfully! Please login. 🌹",
+          true);
+        setTimeout(() => showTab("login"), 1500);
+      } else {
+        showMsg("registerMsg",
+          data.message || "Registration failed.", false);
+      }
+    } catch(e) {
+      showMsg("registerMsg",
+        "Cannot connect to server.", false);
+    }
+  }
+
+  function showMsg(id, msg, success) {
+    document.getElementById(id).innerHTML =
+      `<div class="alert ${success ?
+        'alert-success' : 'alert-error'}">${msg}</div>`;
+  }
+</script>
+</body>
+</html>

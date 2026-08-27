@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>RoseCart — Rose Detail</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="admin-home.html">🌹 RoseCart</a>
+  <ul class="nav-links">
+    <li><a href="admin-home.html">Dashboard</a></li>
+    <li><a href="rose-table.html" class="active">Roses</a></li>
+  </ul>
+  <span class="nav-badge">Admin</span>
+</nav>
+
+<div class="page">
+  <div class="page-header fade-up">
+    <h1>Rose Detail</h1>
+    <p>Search by ID or view from rose table</p>
+  </div>
+
+  <!-- Search by ID box -->
+  <div style="display:flex;gap:10px;margin-bottom:1.5rem;
+              max-width:400px;" class="fade-up">
+    <input type="number"
+           id="searchId"
+           placeholder="Enter Rose ID (e.g. 1)"
+           style="flex:1;"/>
+    <button class="btn btn-primary"
+            onclick="searchById()">
+      Search
+    </button>
+  </div>
+
+  <!-- Detail card -->
+  <div class="card fade-up"
+       id="detailCard"
+       style="max-width:640px;">
+    <p style="color:var(--muted);text-align:center;padding:2rem;">
+      Enter a Rose ID above and click Search
+      — or —
+      <a href="rose-table.html" style="color:var(--rose);">
+        go to rose table and click View
+      </a>
+    </p>
+  </div>
+
+  <div style="margin-top:1rem;">
+    <a href="rose-table.html" class="btn btn-outline">
+      ← Back to all roses
+    </a>
+  </div>
+</div>
+
+<script>
+  // check if ID came from URL (from rose-table View button)
+  const params = new URLSearchParams(window.location.search);
+  const urlId  = params.get("id");
+
+  // if ID in URL — load automatically
+  if (urlId) {
+    document.getElementById("searchId").value = urlId;
+    loadRose(urlId);
+  }
+
+  // search button click
+  function searchById() {
+    const id = document.getElementById("searchId").value.trim();
+    if (!id) {
+      document.getElementById("detailCard").innerHTML =
+        `<p style="color:#c0392b;padding:1rem;">
+           Please enter a Rose ID!
+         </p>`;
+      return;
+    }
+    loadRose(id);
+  }
+
+  // also search when Enter key pressed
+  document.getElementById("searchId")
+    .addEventListener("keypress", function(e) {
+      if (e.key === "Enter") searchById();
+    });
+
+  async function loadRose(id) {
+    document.getElementById("detailCard").innerHTML =
+      `<p style="color:var(--muted);padding:1rem;">
+         Loading...
+       </p>`;
+
+    try {
+      const response = await fetch(`/roses/view/${id}`);
+      const result   = await response.json();
+
+      if (!result.success) {
+        document.getElementById("detailCard").innerHTML =
+          `<p style="color:#c0392b;padding:1rem;">
+             Rose with ID #${id} not found!
+           </p>`;
+        return;
+      }
+
+      const rose = result.data;
+      console.log("Rose detail:", rose);
+
+      document.getElementById("detailCard").innerHTML = `
+        <div class="detail-grid">
+          <div>
+            <div style="width:100%;height:260px;
+                        background:#fdeef1;
+                        border-radius:14px;
+                        border:1px solid #f0d4d9;
+                        display:flex;align-items:center;
+                        justify-content:center;overflow:hidden;">
+              <img
+                src="${rose.photoUrl || ''}"
+                alt="${rose.name}"
+                style="width:100%;height:260px;
+                       object-fit:cover;border-radius:14px;"
+                onerror="this.style.display='none';
+                         this.parentElement.innerHTML=
+                         '<div style=\'font-size:5rem;\'>🌹</div>';"
+              />
+            </div>
+          </div>
+          <div>
+            <h2 style="font-family:'Playfair Display',serif;
+                       font-size:1.7rem;">
+              ${rose.name}
+            </h2>
+            <p style="color:var(--rose);font-size:1.3rem;
+                      font-weight:600;margin:8px 0;">
+              ₹${rose.price} / stem
+            </p>
+
+            <div style="margin-top:1rem;">
+              <div class="detail-row">
+                <span>ID</span>
+                <span>#${rose.id}</span>
+              </div>
+              <div class="detail-row">
+                <span>Variety</span>
+                <span>${rose.variety ?? '-'}</span>
+              </div>
+              <div class="detail-row">
+                <span>Stock</span>
+                <span style="color:var(--green);font-weight:500;">
+                  ${rose.stock} stems available
+                </span>
+              </div>
+              <div class="detail-row">
+                <span>Description</span>
+                <span>${rose.description ?? '-'}</span>
+              </div>
+              <div class="detail-row">
+                <span>Photo URL</span>
+                <span style="font-size:11px;
+                             word-break:break-all;
+                             color:var(--muted);">
+                  ${rose.photoUrl ?? '-'}
+                </span>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;margin-top:1.5rem;">
+              <button class="btn btn-danger"
+                onclick="deleteRose(${rose.id})">
+                Delete Rose
+              </button>
+              <a href="rose-table.html"
+                 class="btn btn-outline">
+                Back to list
+              </a>
+            </div>
+          </div>
+        </div>
+      `;
+    } catch(e) {
+      console.error(e);
+      document.getElementById("detailCard").innerHTML =
+        `<p style="color:#c0392b;padding:1rem;">
+           Cannot connect to server.
+           Is Spring Boot running?
+         </p>`;
+    }
+  }
+
+  async function deleteRose(id) {
+    if (!confirm("Delete this rose?")) return;
+    const res  = await fetch(`/roses/delete/${id}`,
+      { method: "DELETE" });
+    const data = await res.json();
+    if (data.success) {
+      window.location.href = "rose-table.html";
+    }
+  }
+</script>
+
+</body>
+</html>

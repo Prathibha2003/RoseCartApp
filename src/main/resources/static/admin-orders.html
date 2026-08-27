@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>RoseCart — Admin Orders</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<nav>
+  <a class="nav-brand" href="admin-home.html">🌹 RoseCart</a>
+  <ul class="nav-links">
+    <li><a href="admin-home.html">Dashboard</a></li>
+    <li><a href="rose-manage.html">Roses</a></li>
+    <li><a href="admin-orders.html" class="active">Orders</a></li>
+    <li><a href="admin-users.html">Customers</a></li>
+  </ul>
+  <span class="nav-badge">Admin</span>
+</nav>
+<div class="page">
+  <div class="page-header fade-up">
+    <h1>All Orders</h1>
+    <p>Manage and confirm customer orders</p>
+  </div>
+  <div class="card fade-up">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Customer</th>
+            <th>Rose</th>
+            <th>Qty</th>
+            <th>Total</th>
+            <th>Occasion</th>
+            <th>Delivery</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="allOrdersBody">
+          <tr><td colspan="9"
+            style="text-align:center;color:#7a6870;padding:2rem;">
+            Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+  const statusColor = {
+    PENDING:   "#e67e22",
+    CONFIRMED: "#2d6a4f",
+    DELIVERED: "#2980b9",
+    CANCELLED: "#c0392b"
+  };
+
+  async function loadAllOrders() {
+    try {
+      const res    = await fetch("/orders/all");
+      const data   = await res.json();
+      const orders = data.data || [];
+      const tbody  = document.getElementById("allOrdersBody");
+
+      if (orders.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9"
+          style="text-align:center;color:#7a6870;padding:2rem;">
+          No orders yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = orders.map(o => `
+        <tr>
+          <td style="color:#7a6870;font-size:12px;">#${o.orderId}</td>
+          <td>${o.customerName}</td>
+          <td><strong>${o.roseName}</strong></td>
+          <td>${o.quantity}</td>
+          <td><strong style="color:#c0384f;">
+            ₹${o.totalPrice.toLocaleString("en-IN")}
+          </strong></td>
+          <td>${o.occasion || "-"}</td>
+          <td>${o.deliveryDate || "-"}</td>
+          <td><span style="color:${statusColor[o.status] || '#333'};
+                            font-weight:500;">
+            ${o.status}
+          </span></td>
+          <td>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+              ${o.status === "PENDING" ? `
+                <button class="btn btn-outline btn-sm"
+                  onclick="updateStatus(${o.orderId},'CONFIRMED')">
+                  Confirm
+                </button>` : ""}
+              ${o.status === "CONFIRMED" ? `
+                <button class="btn btn-green btn-sm"
+                  onclick="updateStatus(${o.orderId},'DELIVERED')">
+                  Delivered
+                </button>` : ""}
+              ${o.status !== "CANCELLED" && o.status !== "DELIVERED" ? `
+                <button class="btn btn-danger btn-sm"
+                  onclick="updateStatus(${o.orderId},'CANCELLED')">
+                  Cancel
+                </button>` : ""}
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    } catch(e) {
+      document.getElementById("allOrdersBody").innerHTML =
+        `<tr><td colspan="9"
+          style="text-align:center;color:#c0392b;">
+          Cannot load orders.</td></tr>`;
+    }
+  }
+
+  async function updateStatus(orderId, status) {
+    if (!confirm(`Mark order #${orderId} as ${status}?`)) return;
+    try {
+      await fetch(`/orders/status/${orderId}?status=${status}`,
+        { method: "PUT" });
+      loadAllOrders();
+    } catch(e) { alert("Error updating status."); }
+  }
+
+  loadAllOrders();
+</script>
+</body>
+</html>
